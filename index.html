@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldnote Soda | Shopping Study</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#191c28;background:#f7f8fc;line-height:1.55;--accent:#3926bd;--border:#dce0ed}
+*{box-sizing:border-box}body{margin:0} [hidden]{display:none!important}
+button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #715dff;outline-offset:3px}
+header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+header .wrap{min-height:72px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+.brand{font-weight:900;letter-spacing:-.05em;font-size:1.45rem;color:#231d68}
+#shopbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0}
+.cart-status{font-weight:650;font-size:.9rem}
+.primary,.secondary{border-radius:8px;padding:9px 15px;font-weight:700}
+.primary{background:var(--accent);color:white;border:1px solid var(--accent)}
+.primary:hover{background:#2d189f}.secondary{background:white;border:1px solid #bec5dc;color:#27234c}
+h1,h2,p{margin:0 0 .65em}h1{font-size:clamp(2.2rem,6vw,4.3rem);letter-spacing:-.06em;line-height:1.02}h2{letter-spacing:-.025em}
+#intro,#done{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.78fr);align-items:center;gap:clamp(24px,6vw,80px);min-height:74vh;padding:48px 0}
+#done{grid-template-columns:minmax(0,1fr);min-height:55vh;max-width:660px;margin:auto}
+.lede{font-size:1.05rem;color:#414660;max-width:55ch}.hero{background:#e5e2ff;border-radius:20px;min-height:360px;display:grid;place-items:center;overflow:hidden}
+.hero .can{width:145px;transform:rotate(-11deg);font-size:1.4rem}
+#shop{padding:38px 0 56px}#shop h1,#done h1{font-size:clamp(2.15rem,4vw,3rem)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+article{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.visual{position:relative;display:grid;place-items:center;min-height:190px;background:var(--back);padding:22px}
+.can{position:relative;isolation:isolate;display:grid;align-content:center;gap:.45em;width:86px;aspect-ratio:.59;border-radius:14% 14% 19% 19% / 6% 6% 7% 7%;box-shadow:14px 14px 30px #24224438;color:#fff;background:linear-gradient(90deg,#0003,#fff3 27%,transparent 60%,#0004),var(--pack);text-align:center;padding:8px;font-size:.78rem}
+.can::before,.can::after{content:"";position:absolute;inset:0 5% auto;height:6%;border-radius:50%;background:linear-gradient(#eee,#a6a9b3 68%,#d9dae0);z-index:-1}.can::after{top:auto;bottom:0;height:3%}
+.can-title{line-height:1.02;font-size:1.25em;letter-spacing:-.055em;font-weight:900}
+.can-small{font-size:.52em;letter-spacing:.16em;font-weight:800}
+.ingredients{font-size:.65em;line-height:1.05}.ingredients::after{content:"";display:block;margin:8px auto 0;width:80%;height:15px;background:repeating-linear-gradient(90deg,#211f38 0 1px,#fff 1px 3px,#211f38 3px 5px,#fff 5px 6px)}
+.visual-controls{position:absolute;right:10px;bottom:10px}.flip{font-size:.875rem;padding:4px 9px}
+.details{padding:14px}.details h2{font-size:1rem;margin:0}.price{color:#414660;font-size:.9rem;margin:4px 0 10px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.qty{display:flex;align-items:center;gap:7px}.qty button{padding:4px 10px}.qty output{min-width:1.5ch;text-align:center}
+dialog{border:1px solid var(--border);border-radius:16px;padding:24px;width:min(650px,calc(100% - 28px));max-height:88vh;color:inherit}dialog::backdrop{background:#17133c9e}dialog .actions{justify-content:flex-start;flex-wrap:wrap}
+fieldset{border:1px solid var(--border);border-radius:8px;margin:16px 0;padding:12px}legend{font-weight:650;padding:0 4px}.scale{display:flex;justify-content:space-between;gap:5px}.scale label{font-size:.875rem;display:grid;justify-items:center}.scale-note{font-size:.875rem;color:#414660;margin-top:8px}
+.toast{position:fixed;bottom:12px;right:12px;background:#231d68;color:#fff;padding:10px 14px;border-radius:8px;z-index:3}
+@media(max-width:730px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#intro{grid-template-columns:1fr;min-height:0}.hero{min-height:240px}.hero .can{width:105px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}header .wrap{gap:10px}.brand{font-size:1.15rem}#shopbar{justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap"><div class="brand">Fieldnote Soda</div>
+  <div id="shopbar" hidden><span id="cartStatus" class="cart-status" aria-live="polite"></span><button id="checkout" class="primary">Checkout</button></div></div>
+</header>
+<main class="wrap">
+  <section id="intro">
+    <div><h1>欢迎参加购物实验</h1>
+    <p class="lede">Imagine you’re shopping for drinks with a $25 budget. Browse the collection and add any you would consider buying. You can check out with an empty cart.</p>
+    <p class="lede">This is a simulated shopping task. Your selections and browsing interactions are included in the session export.</p>
+    <button id="start" class="primary">Start shopping</button></div>
+    <div class="hero" aria-hidden="true"><div class="can" style="--pack:#4932bc"><span class="can-small">FIELDNOTE</span><span class="can-title">Orchard<br>Spritz</span><span class="can-small">SPARKLING SODA</span></div></div>
+  </section>
+  <section id="shop" hidden>
+    <h1 tabindex="-1">The soda shelf</h1><p class="lede">Each drink costs $2.50. Choose up to ten.</p>
+    <div id="catalog" class="grid"></div>
+  </section>
+  <section id="done" hidden>
+    <div><h1 tabindex="-1">Visit complete.</h1><p class="lede">Download the session data to inspect the cart, responses, and browsing events.</p>
+    <button id="json" class="primary">Download JSON</button> <button id="csv" class="secondary">Download CSV</button></div>
+  </section>
+</main>
+<dialog id="survey">
+  <form id="surveyForm">
+    <h2>Review your visit</h2><div id="cartReview"></div>
+    <p class="scale-note">1 = Strongly disagree · 7 = Strongly agree</p>
+    <div id="questions"></div>
+    <div class="actions"><button class="primary" type="submit">Complete visit</button><button id="back" class="secondary" type="button">Back to shopping</button></div>
+  </form>
+</dialog>
+<p id="notice" class="toast" role="status" hidden></p>
+<script>
+'use strict';
+
+const products = [
+  ['orchard','Orchard Spritz','Pear and apple','#4932bc','#eae6ff'],
+  ['peach','Peach Fizz','Peach and thyme','#a93b3f','#ffe4db'],
+  ['lemon','Lemon Tonic','Lemon and basil','#2b6545','#def4df'],
+  ['fig','Fig Spark','Fig and vanilla','#812865','#f9e1f1'],
+  ['ginger','Ginger Snap','Ginger and honey','#8e471c','#fff0d6'],
+  ['berry','Blueberry Soda','Blueberry and lime','#234c94','#e0ebff']
+].map(([id,name,blend,pack,back]) => ({id,name,blend,pack,back}));
+const prompts = {
+  browse_ease: 'It was easy to browse the selection.',
+  browse_enjoyment: 'I enjoyed browsing this collection.',
+  details_ease: 'I could easily find more information about a drink.'
+};
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const sid = globalThis.crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join('-');
+const pid = params.get('pid') || params.get('PROLIFIC_PID') || sid;
+const conditions = ['no_hover', 'hover_control'];
+const override = params.get('condition');
+const condition = conditions.includes(override) ? override : conditions[Math.floor(Math.random() * conditions.length)];
+const random = Array.from(sid).reduce((hash, char) => (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0, 0);
+let seed = random;
+const order = [...products];
+for (let i = order.length - 1; i > 0; i--) {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  const j = Math.floor(seed / 4294967296 * (i + 1));
+  [order[i], order[j]] = [order[j], order[i]];
+}
+const unitCents = 250;
+const budgetCents = 2500;
+const metrics = Object.fromEntries(order.map(p => [p.id, {
+  quantity:0, view_count:0, view_ms:0, hover_count:0, hover_ms:0, detail_clicks:0
+}]));
+const events = [];
+const viewStarts = new Map();
+const hoverStarts = new Map();
+const visible = new Set();
+const cards = new Map();
+let stage = 'intro';
+let started = performance.now();
+let firstSelectionMs = null;
+let result = null;
+let noticeTimer;
+
+function emit(event, product_id = null, extra = {}, now = performance.now()) {
+  events.push({seq:events.length + 1,event,product_id,elapsed_ms:Math.round(now - started),...extra});
+}
+
+function startInterval(active, kind, id, now = performance.now()) {
+  if (active.has(id)) return;
+  active.set(id, now);
+  metrics[id][kind + '_count']++;
+  emit(kind + '_start', id, {}, now);
+}
+
+function endInterval(active, kind, id, now = performance.now()) {
+  if (!active.has(id)) return;
+  const duration_ms = Math.max(0, now - active.get(id));
+  active.delete(id);
+  metrics[id][kind + '_ms'] += duration_ms;
+  emit(kind + '_end', id, {duration_ms:Math.round(duration_ms)}, now);
+}
+
+function pauseIntervals() {
+  const now = performance.now();
+  for (const id of viewStarts.keys()) endInterval(viewStarts,'view',id,now);
+  for (const id of hoverStarts.keys()) endInterval(hoverStarts,'hover',id,now);
+}
+
+function resumeViews() {
+  if (stage !== 'shop' || document.hidden) return;
+  for (const id of visible) startInterval(viewStarts,'view',id);
+}
+
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const id = entry.target.dataset.id;
+    if (entry.intersectionRatio >= 0.55) {
+      visible.add(id);
+      if (stage === 'shop' && !document.hidden) startInterval(viewStarts,'view',id);
+    } else {
+      visible.delete(id);
+      endInterval(viewStarts,'view',id);
+    }
+  }
+}, {rootMargin:'-72px 0px 0px',threshold:0.55});
+
+function totalItems() {
+  return Object.values(metrics).reduce((total, row) => total + row.quantity, 0);
+}
+
+function money(cents) {
+  return '$' + (cents / 100).toFixed(2);
+}
+
+function showNotice(message) {
+  clearTimeout(noticeTimer);
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 2400);
+}
+
+function updateCart() {
+  const count = totalItems();
+  $('cartStatus').textContent = count + (count === 1 ? ' drink · ' : ' drinks · ') + money(count * unitCents) + ' / ' + money(budgetCents);
+  for (const [id, card] of cards) {
+    card.querySelector('output').value = metrics[id].quantity;
+    card.querySelector('.minus').disabled = metrics[id].quantity === 0;
+  }
+}
+
+function changeQuantity(id, change) {
+  const row = metrics[id];
+  if (change > 0 && (totalItems() + 1) * unitCents > budgetCents) {
+    emit('budget_limit',id);
+    showNotice('You’ve reached the $25 budget.');
+    return;
+  }
+  if (row.quantity + change < 0) return;
+  row.quantity += change;
+  if (change > 0 && firstSelectionMs === null) firstSelectionMs = Math.round(performance.now() - started);
+  emit(change > 0 ? 'cart_add' : 'cart_remove', id, {quantity:row.quantity,total_items:totalItems()});
+  updateCart();
+}
+
+function renderProduct(p) {
+  const card = document.createElement('article');
+  card.dataset.id = p.id;
+  card.innerHTML = `
+    <div class="visual" style="--back:${p.back}"><div class="can" style="--pack:${p.pack}" aria-hidden="true">
+      <span data-front class="can-small">FIELDNOTE</span>
+      <span data-front class="can-title">${p.name}</span><span data-front class="can-small">SPARKLING SODA</span>
+      <span data-back class="can-small" hidden>TASTING NOTES</span><span data-back class="ingredients" hidden>${p.blend}</span>
+    </div><div class="visual-controls"><button class="secondary flip" type="button" aria-pressed="false" aria-label="Turn can for ${p.name}">Turn can</button></div></div>
+    <div class="details"><h2>${p.name}</h2><p class="price">${money(unitCents)}</p>
+    <div class="actions"><div class="qty"><button class="secondary minus" aria-label="Remove one ${p.name}">−</button><output aria-label="${p.name} quantity">0</output></div>
+    <button class="primary plus" aria-label="Add one ${p.name}">Add</button></div></div>`;
+  const visual = card.querySelector('.visual');
+  const flip = card.querySelector('.flip');
+  let flipped = false;
+  const reveal = (next, method) => {
+    if (flipped === next) return;
+    flipped = next;
+    card.querySelectorAll('[data-front]').forEach(el => { el.hidden = next; });
+    card.querySelectorAll('[data-back]').forEach(el => { el.hidden = !next; });
+    flip.setAttribute('aria-pressed', String(next));
+    flip.textContent = next ? 'Show front' : 'Turn can';
+    emit(next ? 'detail_show' : 'detail_hide',p.id,{method});
+  };
+  // Hover treatment applies to a mouse. The button gives touch and keyboard users a fallback.
+  const mouseHover = matchMedia('(any-hover: hover)').matches;
+  flip.addEventListener('click', () => {
+    metrics[p.id].detail_clicks++;
+    reveal(!flipped,'button');
+    if (flipped) showNotice(p.name + ' · ' + p.blend);
+  });
+  card.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse' || stage !== 'shop' || document.hidden) return;
+    startInterval(hoverStarts,'hover',p.id);
+  });
+  card.addEventListener('pointerleave', () => endInterval(hoverStarts,'hover',p.id));
+  if (condition === 'hover_control' && mouseHover) {
+    visual.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && stage === 'shop') reveal(true,'hover'); });
+    visual.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') reveal(false,'hover'); });
+  }
+  card.querySelector('.minus').addEventListener('click', () => changeQuantity(p.id,-1));
+  card.querySelector('.plus').addEventListener('click', () => changeQuantity(p.id,1));
+  cards.set(p.id,card);
+  $('catalog').append(card);
+  observer.observe(card);
+}
+
+function showShop() {
+  started = performance.now();
+  stage = 'shop';
+  emit('shopping_started',null,{condition,product_order:order.map(p => p.id)});
+  $('intro').hidden = true;
+  $('shop').hidden = false;
+  $('shopbar').hidden = false;
+  order.forEach(renderProduct);
+  updateCart();
+  $('shop').querySelector('h1').focus();
+}
+
+for (const [key,label] of Object.entries(prompts)) {
+  const field = document.createElement('fieldset');
+  field.innerHTML = `<legend>${label}</legend><div class="scale">${Array.from({length:7},(_,i) => {
+    const value = i + 1;
+    return `<label><input name="${key}" type="radio" value="${value}" required>${value}</label>`;
+  }).join('')}</div>`;
+  $('questions').append(field);
+}
+
+$('start').addEventListener('click',showShop);
+$('checkout').addEventListener('click',() => {
+  pauseIntervals();
+  stage = 'survey';
+  const picked = order.filter(p => metrics[p.id].quantity).map(p => p.name + ' × ' + metrics[p.id].quantity);
+  const count = totalItems();
+  $('cartReview').textContent = (picked.length ? picked.join(' · ') + ' · ' : 'Empty cart · ') + money(count * unitCents);
+  emit('checkout_opened',null,{total_items:count});
+  $('survey').showModal();
+});
+$('back').addEventListener('click',() => $('survey').close());
+$('survey').addEventListener('close',() => {
+  if (stage !== 'survey') return;
+  stage = 'shop';
+  emit('checkout_closed');
+  resumeViews();
+});
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden) pauseIntervals();
+  else resumeViews();
+});
+window.addEventListener('pagehide',pauseIntervals);
+
+$('surveyForm').addEventListener('submit',e => {
+  e.preventDefault();
+  const answers = Object.fromEntries(Array.from(new FormData(e.target),([key,value]) => [key,Number(value)]));
+  const count = totalItems();
+  emit('visit_completed',null,{total_items:count});
+  result = {
+    pid,session_id:sid,condition,condition_source:conditions.includes(override) ? 'url' : 'random',
+    pointer_mode:matchMedia('(any-hover: hover)').matches ? 'hover_available' : 'tap_only',
+    product_order:order.map(p => p.id),total_items:count,total_spend_cents:count * unitCents,
+    time_to_first_selection_ms:firstSelectionMs,answers,
+    products:order.map((p,index) => {
+      const m = metrics[p.id];
+      return {product_id:p.id,position:index + 1,...m,view_ms:Math.round(m.view_ms),hover_ms:Math.round(m.hover_ms)};
+    }),
+    events
+  };
+  stage = 'done';
+  observer.disconnect();
+  $('survey').close();
+  $('shop').hidden = true;
+  $('shopbar').hidden = true;
+  $('done').hidden = false;
+  $('done').querySelector('h1').focus();
+});
+
+function saveFile(extension, contents, mime) {
+  const url = URL.createObjectURL(new Blob([contents],{type:mime}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'fieldnote-' + sid + '.' + extension;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),2000);
+}
+
+function csvCell(value) {
+  if (value == null) return '';
+  const text = String(value);
+  const safe = typeof value === 'string' && /^[\s]*[=+\-@\t\r\n]/.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"','""') + '"';
+}
+
+$('json').addEventListener('click',() => saveFile('json',JSON.stringify(result,null,2),'application/json'));
+$('csv').addEventListener('click',() => {
+  const rows = result.products.map(product => ({
+    pid,session_id:sid,condition,pointer_mode:result.pointer_mode,
+    total_items:result.total_items,total_spend_cents:result.total_spend_cents,
+    time_to_first_selection_ms:firstSelectionMs,...result.answers,...product
+  }));
+  const csv = [Object.keys(rows[0]).join(','),...rows.map(row => Object.values(row).map(csvCell).join(','))].join('\r\n');
+  saveFile('csv','\uFEFF' + csv,'text/csv;charset=utf-8');
+});
+</script>
+</body>
+</html>
